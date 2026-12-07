@@ -1,27 +1,42 @@
+
 class Solution {
 public:
     string longestPalindrome(string s) {
-        if (s.empty()) return "";
-        int start = 0, maxLen = 1;
 
-        auto expandFromCenter = [&](int left, int right) {
-            while (left >= 0 && right < s.length() && s[left] == s[right]) {
-                if (right - left + 1 > maxLen) {
-                    start = left;
-                    maxLen = right - left + 1;
+        int n = s.length();
+
+        vector<vector<bool>> dp(n, vector<bool>(n, false));
+
+        int start = 0;
+        int maxLen = 1;
+
+        // Check substrings of different lengths
+        for(int len = 1; len <= n; len++) {
+
+            for(int i = 0; i + len <= n; i++) {
+
+                int j = i + len - 1;
+
+                if(len == 1) {
+                    dp[i][j] = true;
                 }
-                --left;
-                ++right;
-            }
-        };
 
-        for (int i = 0; i < s.length(); ++i) {
-            expandFromCenter(i, i);     // Odd length palindrome
-            expandFromCenter(i, i + 1); // Even length palindrome
+                else if(len == 2) {
+                    dp[i][j] = (s[i] == s[j]);
+                }
+
+                else {
+                    dp[i][j] = (s[i] == s[j]) && dp[i+1][j-1];
+                }
+
+                // Update longest palindrome
+                if(dp[i][j] && len > maxLen) {
+                    maxLen = len;
+                    start = i;
+                }
+            }
         }
 
         return s.substr(start, maxLen);
-
-        
     }
 };
